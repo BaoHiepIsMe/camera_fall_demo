@@ -1,0 +1,30 @@
+server/.venv/
+server/__pycache__/
+server/*.pt
+
+# Flutter / build
+build/
+.dart_tool/
+.idea/
+*.iml
+android/.gradle/
+android/local.properties
+.flutter-plugins*
+__pycache__/
+*.pyc
+
+# Vendor SDK + binaries (too big / redistribution)
+netsdk/
+netsdk_poc_out/
+tools/
+
+# Runtime data (may contain people's images)
+alerts/
+server/*.log
+*.log
+.env
+*.env
+!*.env.example
+
+# Old server models (superseded); newer model kept in fall_detection/models/
+server/*.pt

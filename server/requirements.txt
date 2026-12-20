@@ -1,0 +1,8 @@
+ultralytics>=8.3
+opencv-python>=4.8
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.0
+
+onnxruntime
+lap

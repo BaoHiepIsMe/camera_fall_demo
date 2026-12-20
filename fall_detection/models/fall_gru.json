@@ -1,0 +1,24 @@
+{
+  "threshold": 0.976515531539917,
+  "window": 30,
+  "fps": 15.0,
+  "in_dim": 53,
+  "hidden": 64,
+  "layers": 2,
+  "dropout": 0.4,
+  "bidirectional": true,
+  "pose_weights": "yolo26n-pose.pt",
+  "pose_conf": 0.3,
+  "trigger_threshold": 0.977,
+  "confirm_s": 1.0,
+  "low_ratio": 0.6,
+  "best_epoch": 11,
+  "val_ap": 0.8589406721424142,
+  "train_datasets": [
+    "GMDCSA24",
+    "le2i",
+    "caucafall",
+    "edf",
+    "occu"
+  ]
+}
