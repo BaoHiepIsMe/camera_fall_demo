@@ -1,0 +1,16 @@
+[Unit]
+Description=SafeNet fall-detection AI
+After=network-online.target safenet-mediamtx.service
+Wants=network-online.target
+
+[Service]
+User=safenet
+WorkingDirectory=/opt/safenet/camera_fall_demo/server
+EnvironmentFile=/etc/safenet/camera.env
+# Chỉ nghe localhost: trang xem thử của AI không mở ra Internet.
+ExecStart=/opt/safenet/venv/bin/python server.py --host 127.0.0.1 --port 8010
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

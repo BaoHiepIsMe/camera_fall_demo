@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -318,6 +319,29 @@ class Registry:
 
 
 # --- Luồng video -----------------------------------------------------------
+_URL_PASSWORD = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*:)[^@\s]*@", re.IGNORECASE)
+
+
+def redact_urls(text: str) -> str:
+    """Che mật khẩu trong mọi URL `scheme://user:pass@host` của một dòng log."""
+    return _URL_PASSWORD.sub(r"\1***@", text)
+
+
+def normalize_rtsp_base(base: str) -> str:
+    """Mã hoá lại `user:pass@` trong MEDIA_RTSP_BASE.
+
+    Token base64 có `/` và `+`: để thô thì ffmpeg đọc `/` là hết địa chỉ
+    ("Port missing in uri"). Giá trị đã mã hoá sẵn giữ nguyên.
+    """
+    scheme, sep, rest = base.partition("://")
+    if not sep or "@" not in rest:
+        return base
+    userinfo, _, host = rest.rpartition("@")
+    user, colon, password = userinfo.partition(":")
+    enc = lambda v: urllib.parse.quote(urllib.parse.unquote(v), safe="")  # noqa: E731
+    return f"{scheme}://{enc(user)}{':' + enc(password) if colon else ''}@{host}"
+
+
 class StreamPipe:
     """Hàng đợi + luồng ghi: callback SDK không bao giờ bị chặn bởi ffmpeg."""
 
@@ -331,12 +355,23 @@ class StreamPipe:
                 "-f", "rtsp", "-rtsp_transport", "tcp", rtsp_url,
             ],
             stdin=subprocess.PIPE,
+            # ffmpeg in URL đầu ra khi lỗi: đọc qua đây để che mật khẩu.
+            stderr=subprocess.PIPE,
         )
         self.bytes_in = 0
         self.dropped = 0
         self.last_data = time.monotonic()
         self._writer = threading.Thread(target=self._run, daemon=True)
         self._writer.start()
+        self._errors = threading.Thread(target=self._log_errors, daemon=True)
+        self._errors.start()
+
+    def _log_errors(self) -> None:
+        assert self._proc.stderr is not None
+        for raw in self._proc.stderr:
+            line = raw.decode("utf-8", errors="replace").rstrip()
+            if line:
+                log.warning("ffmpeg: %s", redact_urls(line))
 
     def alive(self) -> bool:
         return self._proc.poll() is None
@@ -437,7 +472,8 @@ class Gateway:
 
     # --- vòng đời một camera --------------------------------------------
     def rtsp_url(self, reg: Registration) -> str:
-        return f"{self.args.rtsp_base.rstrip('/')}/{urllib.parse.quote(reg.stream_path, safe='')}"
+        base = normalize_rtsp_base(self.args.rtsp_base.rstrip("/"))
+        return f"{base}/{urllib.parse.quote(reg.stream_path, safe='')}"
 
     def try_start(self, session: Session) -> None:
         now = self.clock()
