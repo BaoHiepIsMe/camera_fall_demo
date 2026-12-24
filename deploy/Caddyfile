@@ -1,0 +1,8 @@
+# HTTPS cho luồng camera (HLS). Không có tên miền thì dùng sslip.io:
+# IP 203.0.113.10 -> 203-0-113-10.sslip.io (Let's Encrypt cấp chứng chỉ tự động).
+# vps-setup.sh tự ghi /etc/caddy/Caddyfile (API + media). File này chỉ để tham khảo khi cài tay.
+
+<MEDIA_HOST> {
+	encode gzip
+	reverse_proxy 127.0.0.1:8888
+}

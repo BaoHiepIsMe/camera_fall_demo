@@ -7,7 +7,7 @@
   "layers": 2,
   "dropout": 0.4,
   "bidirectional": true,
-  "pose_weights": "yolo26n-pose.pt",
+  "pose_weights": "yolo26n-pose.onnx",
   "pose_conf": 0.3,
   "trigger_threshold": 0.977,
   "confirm_s": 1.0,

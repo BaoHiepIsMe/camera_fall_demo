@@ -1,0 +1,16 @@
+[Unit]
+Description=SafeNet camera gateway (Dahua Auto Register)
+After=network-online.target safenet-mediamtx.service
+Wants=network-online.target
+Requires=safenet-mediamtx.service
+
+[Service]
+User=safenet
+WorkingDirectory=/opt/safenet/camera_fall_demo
+EnvironmentFile=/etc/safenet/camera.env
+ExecStart=/opt/safenet/venv/bin/python server/safenet_gateway.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

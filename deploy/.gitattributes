@@ -1,0 +1,2 @@
+# File chạy trên Linux: luôn giữ LF, kể cả khi core.autocrlf=true.
+* text eol=lf

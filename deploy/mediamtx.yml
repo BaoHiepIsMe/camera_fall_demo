@@ -1,0 +1,46 @@
+# MediaMTX cho SafeNet (VPS). Các khoá không ghi ở đây dùng mặc định.
+#
+# - Gateway đẩy luồng vào RTSP chỉ nghe ở 127.0.0.1: không ai từ ngoài đẩy
+#   được, nên bỏ qua hỏi API cho hành động publish.
+# - Mọi lần đọc (app xem HLS, AI đọc RTSP) đều hỏi API SafeNet:
+#   POST <API>/internal/media/auth -> 204 cho phép, 401 từ chối.
+# - App xem qua HLS sau Caddy (HTTPS); cổng 8888 chỉ nghe ở 127.0.0.1.
+
+logLevel: info
+logDestinations: [stdout]
+
+authMethod: http
+# vps-setup.sh tự ghi lại dòng dưới thành API trên cùng máy (127.0.0.1:3000).
+authHTTPAddress: https://<API_HOST>/api/v1/internal/media/auth
+authHTTPExclude:
+  - action: publish
+  - action: api
+  - action: metrics
+  - action: pprof
+
+api: false
+metrics: false
+pprof: false
+playback: false
+
+rtsp: true
+rtspTransports: [tcp]
+rtspAddress: 127.0.0.1:8554
+rtspAuthMethods: [basic]
+
+rtmp: false
+webrtc: false
+srt: false
+moq: false
+
+hls: true
+hlsAddress: 127.0.0.1:8888
+hlsTrustedProxies: [127.0.0.1]
+hlsAllowOrigins: ["*"]
+hlsVariant: lowLatency
+hlsAlwaysRemux: false
+hlsMuxerCloseAfter: 60s
+
+paths:
+  # Đường dẫn = cameraId (UUID) do API cấp; API từ chối mọi đường dẫn khác.
+  all_others:

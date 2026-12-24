@@ -1,0 +1,13 @@
+[Unit]
+Description=SafeNet MediaMTX (camera streams)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=safenet
+ExecStart=/opt/safenet/mediamtx/mediamtx /opt/safenet/camera_fall_demo/deploy/mediamtx.yml
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
